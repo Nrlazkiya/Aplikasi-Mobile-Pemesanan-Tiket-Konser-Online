@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Details</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Background abu-abu tipis agar card putih terlihat */
+        body { background-color: #f8f8f8; }
+        
+        /* KUNCI AGAR TIDAK TERPOTONG */
+        .app-container {
+            height: 100vh; /* Tinggi pas layar */
+            overflow: hidden; /* Hilangkan scroll body */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .header-clean {
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            background: white;
+            flex-shrink: 0; /* Header tidak boleh mengecil */
+        }
+        .btn-back { font-size: 22px; color: #1F2937; text-decoration: none; }
+        
+        .logo-center {
+            text-align: center;
+            background: white;
+            padding-bottom: 10px;
+            flex-shrink: 0;
+        }
+        .logo-img { width: 100px; }
+
+        .page-heading {
+            padding: 0 30px 15px 30px;
+            background: white;
+            font-weight: 800;
+            font-size: 16px;
+            color: #1F2937;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        /* AREA SCROLLING (Bagian Tengah) */
+        .content-scroll {
+            flex: 1; /* Mengisi sisa ruang */
+            overflow-y: auto; /* Scroll vertikal aktif di sini */
+            padding-bottom: 180px; /* PENTING: Ruang ekstra agar tidak ketutup tombol */
+        }
+
+        /* Card Styles */
+        .white-card { background: white; padding: 20px 30px; border-top: 1px solid #f0f0f0; }
+        .event-mini { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; }
+        .event-thumb { width: 90px; height: 55px; border-radius: 8px; object-fit: cover; }
+        .event-name { font-family: 'Playfair Display', serif; font-size: 20px; color: #1F2937; font-weight: 700; }
+
+        .data-grid { display: grid; grid-template-columns: 120px 10px 1fr; row-gap: 8px; font-size: 11px; color: #6B7280; font-weight: 500; }
+        .val { color: #6B7280; }
+
+        .method-section { 
+            background: white; margin-top: 10px; padding: 15px 30px; 
+            display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
+            cursor: pointer; text-decoration: none;
+        }
+        .method-label { font-size: 12px; font-weight: 700; color: #9CA3AF; text-transform: lowercase; }
+        .method-value { font-size: 12px; font-weight: 600; color: #5465FF; display: flex; align-items: center; gap: 5px; }
+
+        .footer-cost { background: white; margin-top: 10px; padding: 20px 30px; }
+        .cost-row { display: flex; justify-content: space-between; font-size: 11px; color: #6B7280; font-weight: 600; margin-bottom: 5px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 14px; color: #1F2937; font-weight: 800; margin-top: 10px; }
+
+        /* FIXED BUTTON (Melayang di bawah) */
+        .fixed-btn-container {
+            position: absolute; /* Absolute terhadap app-container */
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white; /* Background putih agar menutupi konten scroll di bawahnya */
+            padding: 15px 30px 40px 30px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 50;
+        }
+        
+        .btn-buy-blue {
+            background: #5465FF; color: white; width: 100%; padding: 16px;
+            border-radius: 12px; border: none; font-weight: 600; font-size: 14px;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .note-red { color: #FF0000; font-size: 9px; text-align: center; margin-top: 8px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <div class="header-clean">
+            <a href="seat.html" class="btn-back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="logo-center">
+            <img src="assets/logo.png" onerror="this.src='https://via.placeholder.com/120x60?text=TixNaw'" class="logo-img">
+        </div>
+        <div class="page-heading">PAYMENT DETAILS</div>
+
+        <div class="content-scroll">
+            
+            <div class="white-card">
+                <div class="event-mini">
+                    <img id="pay-poster" src="" class="event-thumb">
+                    <div class="event-name" id="pay-title">Event Title</div>
+                </div>
+
+                <div class="data-grid">
+                    <div>Name</div> <div>:</div> <div id="pay-name" class="val">-</div>
+                    <div>ID Card</div> <div>:</div> <div id="pay-nik" class="val">-</div>
+                    <div>Phone Number</div> <div>:</div> <div id="pay-phone" class="val">+62 812 3456 7890</div>
+                    <div>Date</div> <div>:</div> <div id="pay-date" class="val">-</div>
+                    <div>Category</div> <div>:</div> <div class="val">Regular</div>
+                    <div>Time</div> <div>:</div> <div class="val">04:00 PM</div>
+                    
+                    <div style="height:5px; grid-column:span 3;"></div>
+
+                    <div style="font-weight:700; color:#6B7280;">Cat</div> <div>:</div> <div id="pay-cat" style="font-weight:700; color:#6B7280;">-</div>
+                    <div style="font-weight:700; color:#6B7280;">Price</div> <div>:</div> <div id="pay-price" style="font-weight:700; color:#6B7280;">-</div>
+                </div>
+            </div>
+
+            <a href="method.html" class="method-section">
+                <div class="method-label">payment method</div>
+                <div class="method-value" id="method-text">
+                    Choose payment method <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+                </div>
+            </a>
+
+            <div class="footer-cost">
+                <div style="font-size:11px; font-weight:700; color:#9CA3AF; margin-bottom:10px;">Payment Details</div>
+                <div class="cost-row">
+                    <div>Amount</div> <div id="sum-amount">Rp. 0</div>
+                </div>
+                <div class="cost-row">
+                    <div>service fee</div> <div>Rp. 5.000</div>
+                </div>
+                <div class="total-row">
+                    <div>Total</div> <div id="sum-total">Rp. 0</div>
+                </div>
+            </div>
+            
+            </div>
+
+        <div class="fixed-btn-container">
+            <button onclick="processPayment()" class="btn-buy-blue">
+                BUY <i class="fas fa-arrow-right" style="background:rgba(255,255,255,0.2); padding:4px; border-radius:50%; font-size:8px;"></i>
+            </button>
+            <div class="note-red">*Tickets will be sent via email</div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Ambil Data
+        const savedName = localStorage.getItem('savedName') || '-';
+        const savedNIK = localStorage.getItem('savedNIK') || '-';
+        const ticketQty = parseInt(localStorage.getItem('ticketQty')) || 1;
+        const catName = localStorage.getItem('catName') || '-';
+        const catPrice = parseInt(localStorage.getItem('catPrice')) || 0;
+        const selectedMethod = localStorage.getItem('selectedPaymentMethod');
+
+        // 2. Ambil Event
+        const eventData = JSON.parse(localStorage.getItem('selectedEvent'));
+
+        // 3. Render Data
+        if(eventData) {
+            document.getElementById('pay-title').innerText = eventData.title;
+            document.getElementById('pay-poster').src = eventData.poster;
+            document.getElementById('pay-date').innerText = eventData.date; 
+        }
+
+        document.getElementById('pay-name').innerText = savedName;
+        document.getElementById('pay-nik').innerText = savedNIK;
+        document.getElementById('pay-cat').innerText = catName;
+        
+        // Format Harga
+        const priceFormatted = "Rp. " + catPrice.toLocaleString('id-ID');
+        document.getElementById('pay-price').innerText = priceFormatted;
+
+        // 4. Update UI Metode
+        if (selectedMethod) {
+            const mText = document.getElementById('method-text');
+            mText.innerHTML = `<span style="color:#1F2937;">${selectedMethod}</span>`;
+        }
+
+        // 5. Hitung Total
+        const serviceFee = 5000;
+        const totalAmount = ticketQty * catPrice;
+        const grandTotal = totalAmount + serviceFee;
+
+        document.getElementById('sum-amount').innerText = "Rp. " + totalAmount.toLocaleString('id-ID');
+        document.getElementById('sum-total').innerText = "Rp. " + grandTotal.toLocaleString('id-ID');
+
+        // 6. Fungsi Bayar
+        function processPayment() {
+            if (!selectedMethod) {
+                alert("Please select a payment method first!");
+                return;
+            }
+            
+            const btn = document.querySelector('.btn-buy-blue');
+            btn.innerHTML = 'PROCESSING...';
+            btn.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                window.location.href = 'ticket.html';
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

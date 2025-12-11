@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Khusus Halaman Ini */
+        body { background-color: white; }
+
+        .header-nav {
+            padding: 25px 25px 10px 25px;
+        }
+
+        .back-btn {
+            font-size: 24px;
+            color: #1F2937;
+            text-decoration: none;
+        }
+
+        /* Area Logo di Tengah */
+        .logo-area {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        .logo-img {
+            width: 150px;
+            height: auto;
+        }
+
+        /* Judul PAYMENT (Kiri) */
+        .page-title {
+            padding: 0 30px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 25px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Form Styling */
+        .form-area {
+            padding: 0 30px;
+        }
+
+        /* Input Group */
+        .input-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 16px 20px 16px 50px; /* Padding kiri untuk ikon */
+            border: 1px solid #E5E7EB;
+            border-radius: 15px; /* Radius lebih bulat */
+            font-size: 14px;
+            color: #333;
+            outline: none;
+            background: #FAFAFA; /* Sedikit abu sangat muda */
+            transition: all 0.3s;
+        }
+
+        .input-box input:focus {
+            border-color: #5D5FEF;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(93, 95, 239, 0.1);
+        }
+
+        .input-box i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9CA3AF;
+            font-size: 18px;
+        }
+
+        /* Tombol NEXT Biru Lebar */
+        .btn-next-wide {
+            margin-top: 40px;
+            background: linear-gradient(135deg, #5D5FEF 0%, #7B61FF 100%);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border-radius: 15px;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px rgba(93, 95, 239, 0.25);
+            transition: transform 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-next-wide:active {
+            transform: scale(0.98);
+        }
+
+        .arrow-circle {
+            background: rgba(255,255,255,0.2);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" style="background: white;">
+        
+        <div class="header-nav">
+            <a href="detail.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+        </div>
+
+        <div class="logo-area">
+            <img src="assets/logo.png" onerror="this.src='https://via.placeholder.com/150x80?text=tixnaw'" class="logo-img" alt="Logo TixNaw">
+        </div>
+
+        <h2 class="page-title">PAYMENT</h2>
+
+        <div class="form-area">
+            <form onsubmit="goToSeat(event)">
+                
+                <div class="input-box">
+                    <i class="far fa-user"></i>
+                    <input type="text" id="input-name" placeholder="Full Name" required>
+                </div>
+
+                <div class="input-box">
+                    <i class="far fa-address-card"></i>
+                    <input type="number" id="input-nik" placeholder="NIK" required>
+                </div>
+
+                <input type="hidden" id="input-email" value="user@example.com">
+
+                <button type="submit" class="btn-next-wide">
+                    Next <div class="arrow-circle"><i class="fas fa-arrow-right"></i></div>
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        // SAYA HAPUS BAGIAN AUTO-FILL DARI SINI
+        // Agar form selalu kosong saat dibuka
+
+        function goToSeat(e) {
+            e.preventDefault(); 
+            
+            const name = document.getElementById('input-name').value;
+            const nik = document.getElementById('input-nik').value;
+            const email = document.getElementById('input-email').value;
+
+            // Validasi NIK Sederhana
+            if(nik.length < 5) {
+                alert("Please enter a valid NIK!");
+                return;
+            }
+
+            // Simpan Data yang BARU DIKETIK ke LocalStorage
+            localStorage.setItem('savedName', name);
+            localStorage.setItem('savedNIK', nik);
+            localStorage.setItem('savedEmail', email);
+
+            // Reset Pembayaran Lama (Penting agar flow ulang bersih)
+            localStorage.removeItem('selectedPaymentMethod'); 
+
+            // Efek Loading Tombol
+            const btn = document.querySelector('.btn-next-wide');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            // Pindah ke Seat
+            setTimeout(() => { 
+                window.location.href = 'seat.html'; 
+            }, 500);
+        }
+    </script>
+</body>
+</html>

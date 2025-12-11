@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - TixNaw</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        .app-container { padding-bottom: 100px; background-color: #fff; }
+        
+        .hero-section { position: relative; height: 380px; width: 100%; }
+        .hero-image { width: 100%; height: 100%; object-fit: cover; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 120px; background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent); z-index: 1; }
+        
+        .nav-overlay { position: absolute; top: 50px; left: 25px; right: 25px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .nav-back-btn { color: white; font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); text-decoration: none; }
+        .page-title-overlay { color: white; font-weight: 600; font-size: 18px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .nav-icon-btn { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(8px); width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+
+        .content-card { background: white; border-radius: 35px 35px 0 0; margin-top: -50px; position: relative; padding: 30px 25px 20px 25px; z-index: 20; min-height: 50vh; }
+        .event-main-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #111827; text-align: center; margin-bottom: 25px; line-height: 1.2; }
+        
+        .info-row { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 25px; }
+        .icon-box { background-color: #EEF2FF; width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #5D5FEF; font-size: 20px; flex-shrink: 0; }
+        .info-text h4 { font-size: 16px; font-weight: 600; color: #1F2937; margin-bottom: 4px; }
+        .info-text p { font-size: 13px; color: #6B7280; line-height: 1.4; }
+
+        .organizer-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 15px 0; border-top: 1px solid #F3F4F6; border-bottom: 1px solid #F3F4F6; }
+        .org-profile { display: flex; align-items: center; gap: 12px; }
+        .org-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .btn-follow { background-color: #EEF2FF; color: #5D5FEF; border: none; padding: 8px 20px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+
+        .about-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .about-header h3 { font-size: 18px; font-weight: 700; color: #1F2937; }
+        
+        /* STYLE UNTUK DESKRIPSI (Agar enter terbaca) */
+        .about-text { 
+            font-size: 14px; 
+            color: #6B7280; 
+            line-height: 1.7; 
+            text-align: justify; 
+            white-space: pre-line; /* Ini kuncinya agar baris baru terbaca */
+        }
+
+        .bottom-action { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: linear-gradient(to top, white 80%, rgba(255,255,255,0.9)); padding: 20px 25px 35px 25px; z-index: 100; left: 50%; transform: translateX(-50%); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="hero-section">
+            <div class="hero-overlay"></div>
+            <img id="detail-poster" src="" onerror="this.src='https://via.placeholder.com/414x380'" class="hero-image">
+            <div class="nav-overlay">
+                <a href="home.html" class="nav-back-btn"><i class="fas fa-arrow-left"></i></a>
+                <span class="page-title-overlay">Event Details</span>
+                <div class="nav-icon-btn"><i class="fas fa-bookmark"></i></div>
+            </div>
+        </div>
+        <div class="content-card">
+            <h1 id="detail-title" class="event-main-title">Loading...</h1>
+            <div class="info-row"><div class="icon-box"><i class="far fa-calendar-alt"></i></div><div class="info-text"><h4 id="detail-date">-</h4><p>Time defined by organizer</p></div></div>
+            <div class="info-row"><div class="icon-box"><i class="fas fa-map-marker-alt"></i></div><div class="info-text"><h4 id="detail-loc">-</h4><p>Address Details</p></div></div>
+            
+            <div class="organizer-row">
+                <div class="org-profile">
+                    <img id="detail-org-img" src="https://ui-avatars.com/api/?name=Organizer" class="org-avatar">
+                    <div class="org-info">
+                        <h4 id="detail-org-name">Organizer</h4>
+                        <p>Organizer</p>
+                    </div>
+                </div>
+                <button class="btn-follow">Follow</button>
+            </div>
+
+            <div class="about-header">
+                <h3>About Event</h3>
+            </div>
+            
+            <p id="detail-about" class="about-text">
+                Loading description...
+            </p>
+        </div>
+        
+        <div class="bottom-action">
+            <button onclick="goToVerification()" class="btn-primary">BUY TICKET <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const isCustom = localStorage.getItem('isCustomEvent');
+            if (isCustom === 'true') {
+                const eventData = JSON.parse(localStorage.getItem('selectedEvent'));
+                if (eventData) {
+                    document.getElementById('detail-title').innerText = eventData.title;
+                    document.getElementById('detail-date').innerText = eventData.date;
+                    document.getElementById('detail-loc').innerText = eventData.location;
+                    document.getElementById('detail-poster').src = eventData.poster;
+                    
+                    // MENAMPILKAN ABOUT EVENT DARI DATABASE ADMIN
+                    document.getElementById('detail-about').innerText = eventData.about || "Enjoy the spectacular performance. No description provided by organizer.";
+                }
+                
+                // Load Organizer Profile
+                const orgProfileStr = localStorage.getItem('organizerProfile');
+                if (orgProfileStr) {
+                    const orgData = JSON.parse(orgProfileStr);
+                    document.getElementById('detail-org-name').innerText = orgData.name;
+                    if (orgData.profilePic || orgData.logo) document.getElementById('detail-org-img').src = orgData.profilePic || orgData.logo;
+                }
+            }
+        });
+        function goToVerification() { window.location.href = 'verification.html'; }
+    </script>
+</body>
+</html>

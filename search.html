@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Search - TixNaw</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: white; }
+        .search-header { padding: 25px 25px 10px 25px; display: flex; align-items: center; gap: 15px; }
+        .search-wrapper { padding: 10px 25px 20px 25px; }
+        .search-box { display: flex; align-items: center; gap: 15px; }
+        .search-field { width: 100%; border: none; font-size: 18px; outline: none; }
+        .result-list { padding: 0 25px; display: flex; flex-direction: column; gap: 15px; }
+        .event-card-horizontal { display: flex; align-items: center; background: white; border-radius: 16px; padding: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid #F9F9F9; cursor: pointer; }
+        .card-thumb { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+        .card-info { margin-left: 15px; display: flex; flex-direction: column; justify-content: center; }
+        .empty-state { text-align: center; margin-top: 50px; color: #9CA3AF; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="search-header"><a href="home.html" style="color:#1F2937; font-size:20px;"><i class="fas fa-arrow-left"></i></a><h2 style="font-size:20px; font-weight:700; color:#1F2937;">Search</h2></div>
+        <div class="search-wrapper"><div class="search-box"><i class="fas fa-search" style="font-size:24px; color:#5D5FEF;"></i><input type="text" class="search-field" id="search-input" placeholder="Search..." autofocus></div></div>
+        <div class="result-list" id="search-results-container"></div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() { loadEvents(); });
+        const container = document.getElementById('search-results-container');
+        const searchInput = document.getElementById('search-input');
+        function loadEvents() {
+            const adminEvents = JSON.parse(localStorage.getItem('myEvents')) || [];
+            if (adminEvents.length === 0) { container.innerHTML = `<div class="empty-state"><p>No events available.</p></div>`; return; }
+            adminEvents.forEach(ev => {
+                const card = document.createElement('div'); card.className = 'event-card-horizontal';
+                card.onclick = function() { localStorage.setItem('selectedEvent', JSON.stringify(ev)); localStorage.setItem('isCustomEvent', 'true'); window.location.href = 'detail.html'; };
+                const dateDisplay = ev.date ? ev.date.toUpperCase() : "COMING SOON";
+                card.innerHTML = `<img src="${ev.poster}" onerror="this.src='https://via.placeholder.com/80'" class="card-thumb"><div class="card-info"><div style="color:#5D5FEF; font-size:11px; font-weight:600; text-transform:uppercase;">${dateDisplay}</div><div style="font-size:16px; font-weight:700;">${ev.title}</div></div>`;
+                container.appendChild(card);
+            });
+        }
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.event-card-horizontal');
+            cards.forEach(card => {
+                const name = card.querySelector('div[style*="font-size:16px"]').innerText.toLowerCase();
+                card.style.display = name.includes(val) ? 'flex' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

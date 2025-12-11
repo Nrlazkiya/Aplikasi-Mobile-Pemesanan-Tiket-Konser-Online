@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .app-container { padding: 40px 30px; justify-content: center; }
+        .signin-header { text-align: center; margin-bottom: 30px; }
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group input { width: 100%; padding: 16px 16px 16px 45px; border: 1px solid #E5E7EB; border-radius: 16px; outline: none; background: #FAFAFA; }
+        .input-group input:focus { border-color: #5D5FEF; background: white; }
+        .input-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 18px; }
+        .partner-login-area { margin-top: 40px; padding-top: 20px; text-align: center; border-top: 1px solid #F3F4F6; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="signin-header"><img src="assets/logo.png" style="width: 140px;" onerror="this.style.display='none'"></div>
+        <h2 style="font-size: 24px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Sign in</h2>
+        <p style="color: #9CA3AF; font-size: 14px; margin-bottom: 30px;">Please sign in to continue to your account.</p>
+        <form onsubmit="handleManualLogin(event)">
+            <div class="input-group"><input type="email" id="email" placeholder="abc@email.com" required><i class="far fa-envelope input-icon"></i></div>
+            <div class="input-group"><input type="password" id="password" placeholder="Your password" required><i class="fas fa-lock input-icon"></i></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:30px; font-size:13px;"><label style="display:flex; align-items:center; gap:8px; color:#6B7280;"><input type="checkbox" checked> Remember Me</label><a href="#" style="color:#5D5FEF; text-decoration:none; font-weight:600;">Forgot Password?</a></div>
+            <button type="submit" class="btn-primary">SIGN IN <i class="fas fa-arrow-right"></i></button>
+        </form>
+        <div style="text-align:center; margin:25px 0; color:#9CA3AF; font-size:12px; position:relative;">OR CONTINUE WITH</div>
+        <button style="width:100%; padding:15px; border:1px solid #E5E7EB; background:white; border-radius:16px; display:flex; justify-content:center; align-items:center; gap:12px; font-weight:500;" onclick="handleGoogleLogin()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6,20H42V20H24v8h11.3c-1.6,4.7-6.1,8-11.3,8c-6.6,0-12-5.4-12-12s5.4-12,12-12c3.1,0,5.8,1.2,8,3l5.7-5.7C34,6,29.3,4,24,4C13,4,4,13,4,24s9,20,20,20s20-9,20-20C44,22.7,43.9,21.4,43.6,20z"/><path fill="#FF3D00" d="M6.3,14.7l6.6,4.8C14.7,15.1,19,12,24,12c3.1,0,5.8,1.2,8,3l5.7-5.7C34,6,29.3,4,24,4C16.3,4,9.7,8.3,6.3,14.7z"/><path fill="#4CAF50" d="M24,44c5.2,0,9.9-2,13.4-5.2l-6.2-5.2C29.2,35.1,26.7,36,24,36c-5.2,0-9.6-3.3-11.3-7.9l-6.5,5C9.5,39.6,16.2,44,24,44z"/><path fill="#1976D2" d="M43.6,20H42V20H24v8h11.3c-0.8,2.2-2.2,4.2-4.1,5.6l6.2,5.2C37,39.2,44,34,44,24C44,22.7,43.9,21.4,43.6,20z"/></svg> Login with Google
+        </button>
+        <p style="text-align:center; margin-top:20px; font-size:14px; color:#6B7280;">Don't have an account? <a href="#" style="color:#5D5FEF; font-weight:600; text-decoration:none;">Sign up</a></p>
+        <div class="partner-login-area"><p style="font-size:12px; color:#9CA3AF; margin-bottom:5px;">Are you an Event Creator?</p><a href="login-admin.html" style="font-size:13px; font-weight:700; color:#1F2937; text-decoration:none;">Login as Partner <i class="fas fa-arrow-right"></i></a></div>
+    </div>
+    <script>
+        function handleManualLogin(e) { e.preventDefault(); localStorage.setItem('savedName', 'Siti Salwa'); setTimeout(() => { window.location.href = 'home.html'; }, 1500); }
+        function handleGoogleLogin() { localStorage.setItem('savedName', 'Siti Salwa (Google)'); setTimeout(() => { window.location.href = 'home.html'; }, 1500); }
+    </script>
+</body>
+</html>

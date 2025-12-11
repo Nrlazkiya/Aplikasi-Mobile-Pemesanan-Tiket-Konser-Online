@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - TixNaw</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* CSS KHUSUS HALAMAN EVENTS */
+        body { background-color: #ffffff; margin: 0; padding: 0; }
+
+        .app-container {
+            min-height: 100vh;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 1. HEADER (Rapi & Minimalis) */
+        .events-header {
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid #f9f9f9;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .btn-back { color: #1F2937; font-size: 22px; text-decoration: none; }
+        .header-title { font-size: 20px; font-weight: 700; color: #1F2937; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .header-icon { font-size: 22px; color: #1F2937; cursor: pointer; }
+
+        /* 2. LIST CONTAINER */
+        .events-list-wrapper {
+            padding: 15px 20px; /* Padding sisi diperkecil sedikit agar tidak terlalu lebar */
+            padding-bottom: 120px; 
+            display: flex;
+            flex-direction: column;
+            gap: 12px; /* Jarak antar kartu lebih rapat */
+            flex: 1;
+        }
+
+        /* 3. CARD STYLE (Kecil & Rapi - Horizontal) */
+        .event-card-list {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 16px; /* Radius lebih halus */
+            padding: 10px; /* Padding dalam kartu kecil */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04); /* Shadow tipis saja */
+            border: 1px solid #F3F4F6;
+            cursor: pointer;
+            transition: transform 0.2s;
+            height: 105px; /* Tinggi kartu dibatasi agar seragam */
+        }
+        .event-card-list:active { transform: scale(0.98); }
+
+        /* Gambar Thumbnail (Kiri) */
+        .card-thumb { 
+            width: 85px; 
+            height: 85px; 
+            border-radius: 12px; 
+            object-fit: cover; 
+            flex-shrink: 0; 
+        }
+
+        /* Info Text (Kanan) */
+        .card-info { 
+            margin-left: 15px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            flex: 1;
+            overflow: hidden; /* Mencegah teks keluar */
+        }
+        
+        /* Typography yang Rapi & Kecil */
+        .event-date { 
+            color: #5465FF; 
+            font-size: 10px; 
+            font-weight: 600; 
+            margin-bottom: 4px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        .event-name { 
+            font-size: 15px; 
+            font-weight: 700; 
+            color: #1F2937; 
+            margin-bottom: 4px; 
+            line-height: 1.2;
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; /* Titik-titik jika kepanjangan */
+        }
+        .event-loc { 
+            font-size: 10px; 
+            color: #9CA3AF; 
+            display: flex; 
+            align-items: center; 
+            gap: 4px; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis;
+        }
+
+        /* 4. EMPTY STATE */
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+            color: #9CA3AF;
+        }
+        .empty-icon { font-size: 50px; margin-bottom: 15px; color: #E5E7EB; background: #F9FAFB; padding: 20px; border-radius: 20px; }
+
+        /* 5. BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 25px 0;
+            border-top: 1px solid #f5f5f5;
+            z-index: 100;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.03);
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #C4C4C4;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 60px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-item i {
+            font-size: 22px;
+            margin-bottom: 4px;
+            transition: all 0.3s;
+        }
+
+        /* State Aktif (Events) */
+        .nav-item.active { color: #5D5FEF; }
+        .nav-item.active i {
+            transform: translateY(-20px);
+            background: #5D5FEF;
+            color: white;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: -30px;
+            box-shadow: 0 6px 15px rgba(93, 95, 239, 0.3);
+            border: 4px solid white;
+        }
+        
+        .nav-item.active span {
+            font-weight: 600;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="events-header">
+            <div class="header-left">
+                <a href="home.html" class="btn-back"><i class="fas fa-arrow-left"></i></a>
+                <span class="header-title">Events</span>
+            </div>
+            <div class="header-right">
+                <i class="fas fa-search header-icon" onclick="window.location.href='search.html'"></i>
+                <i class="fas fa-ellipsis-v header-icon"></i>
+            </div>
+        </div>
+
+        <div class="events-list-wrapper" id="events-container">
+            </div>
+
+        <div id="empty-view" class="empty-state">
+            <i class="far fa-calendar-times empty-icon"></i>
+            <h3 style="font-size: 16px; font-weight: 700; color: #1F2937; margin-bottom: 5px;">No Events Yet</h3>
+            <p style="font-size: 12px; color: #9CA3AF;">Events created by the organizer<br>will appear here.</p>
+        </div>
+
+        <nav class="bottom-nav">
+            <a href="home.html" class="nav-item">
+                <i class="fas fa-compass"></i>
+                <span>Explore</span>
+            </a>
+            
+            <div class="nav-item active">
+                <i class="far fa-calendar-alt"></i>
+                <span>Events</span>
+            </div>
+            
+            <div class="nav-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Map</span>
+            </div>
+            
+            <div class="nav-item">
+                <i class="far fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // 1. Ambil Data Event dari LocalStorage
+            const storedEvents = localStorage.getItem('myEvents');
+            const container = document.getElementById('events-container');
+            const emptyView = document.getElementById('empty-view');
+
+            // 2. Cek apakah ada data event
+            if (!storedEvents || JSON.parse(storedEvents).length === 0) {
+                emptyView.style.display = 'flex';
+                container.style.display = 'none';
+            } else {
+                emptyView.style.display = 'none';
+                container.style.display = 'flex';
+
+                const events = JSON.parse(storedEvents);
+                
+                events.forEach(ev => {
+                    // Format Tanggal
+                    const dateText = ev.date ? ev.date.toUpperCase() : "COMING SOON";
+
+                    const card = document.createElement('div');
+                    card.className = 'event-card-list';
+                    
+                    // Klik Card -> Masuk Detail
+                    card.onclick = function() {
+                        localStorage.setItem('selectedEvent', JSON.stringify(ev));
+                        localStorage.setItem('isCustomEvent', 'true');
+                        window.location.href = 'detail.html';
+                    };
+
+                    card.innerHTML = `
+                        <img src="${ev.poster}" class="card-thumb" onerror="this.src='https://via.placeholder.com/100x100?text=Event'">
+                        <div class="card-info">
+                            <div class="event-date">${dateText}</div>
+                            <div class="event-name">${ev.title}</div>
+                            <div class="event-loc">
+                                <i class="fas fa-map-marker-alt" style="font-size:10px; margin-right:3px;"></i> ${ev.location}
+                            </div>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Login - TixNaw</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container" style="padding: 30px; justify-content: center;">
+        
+        <div style="text-align: center; margin-bottom: 40px;">
+            <img src="assets/logo.png" onerror="this.src='https://via.placeholder.com/150x60?text=TixNaw+Partner'" style="height: 40px;">
+            <div style="font-size: 12px; letter-spacing: 2px; color: #9CA3AF; margin-top: 5px; font-weight: 600;">PARTNER CENTER</div>
+        </div>
+
+        <h2 style="margin-bottom: 5px; font-size: 22px;">Welcome Back!</h2>
+        <p style="color: #6B7280; font-size: 14px; margin-bottom: 30px;">Manage your concerts and events easily.</p>
+
+        <form onsubmit="handleAdminLogin(event)">
+            <div class="custom-input-group">
+                <input type="email" id="admin-email" placeholder="organizer@email.com" required>
+                <i class="far fa-envelope input-icon"></i>
+            </div>
+            <div class="custom-input-group">
+                <input type="password" id="admin-pass" placeholder="Password" required>
+                <i class="fas fa-lock input-icon"></i>
+            </div>
+
+            <button type="submit" class="btn-primary" style="background: #1F2937;">LOGIN DASHBOARD</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px; font-size: 13px;">
+            New Partner? <a href="signup-organizer.html" style="color: #5D5FEF; font-weight: 600;">Create Profile</a>
+        </p>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="signin.html" style="font-size: 12px; color: #9CA3AF; text-decoration: none;">← Back to User Login</a>
+        </div>
+    </div>
+
+    <script>
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            
+            const emailInput = document.getElementById('admin-email').value;
+            const passInput = document.getElementById('admin-pass').value;
+
+            // 1. Ambil data profil yang tersimpan saat Register
+            const storedProfile = localStorage.getItem('organizerProfile');
+
+            // 2. CEK: Apakah data profil ada?
+            if (!storedProfile) {
+                // Jika belum ada data sama sekali
+                alert("Account not found! Please Create Profile first.");
+                return;
+            }
+
+            // 3. Parse Data JSON menjadi Objek
+            const profile = JSON.parse(storedProfile);
+
+            // 4. CEK: Apakah Email Cocok?
+            // (Password kita abaikan dulu karena di register tidak ada input password)
+            if (emailInput === profile.email) {
+                // SUKSES
+                const btn = document.querySelector('.btn-primary');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                
+                // Simpan sesi login
+                localStorage.setItem('adminEmail', emailInput);
+                
+                setTimeout(() => {
+                    window.location.href = 'admin-dashboard.html';
+                }, 1000);
+            } else {
+                // GAGAL
+                alert("Wrong email! Please use the email you registered with.");
+            }
+        }
+    </script>
+</body>
+</html>

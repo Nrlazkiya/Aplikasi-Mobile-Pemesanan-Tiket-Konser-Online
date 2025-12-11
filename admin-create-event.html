@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - TixNaw</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .form-section { padding: 25px; padding-bottom: 100px; }
+        .section-label { font-size: 14px; font-weight: 700; color: #1F2937; margin-top: 20px; margin-bottom: 10px; }
+        
+        /* Style Baris Kategori */
+        .cat-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .cat-row input { flex: 1; padding: 12px; border: 1px solid #E5E7EB; border-radius: 12px; outline: none; font-size: 14px; width: 100%; }
+
+        /* Tombol Hapus */
+        .btn-delete-cat { background-color: #FEE2E2; color: #EF4444; border: 1px solid #EF4444; min-width: 45px; height: 43px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-delete-cat:hover { background-color: #EF4444; color: white; }
+
+        /* Tombol Tambah */
+        .btn-add-cat { background: #EEF2FF; color: #5D5FEF; width: 100%; padding: 12px; border: 1px dashed #5D5FEF; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+        
+        /* Preview Gambar */
+        .img-preview-box { width: 100%; height: 150px; background-color: #F9FAFB; border-radius: 12px; border: 2px dashed #D1D5DB; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; overflow: hidden; position: relative; }
+        .img-preview { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .placeholder-text { color: #9CA3AF; font-size: 12px; position: absolute; pointer-events: none; }
+
+        /* Style Textarea Baru (About Event) */
+        .custom-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            font-size: 14px;
+            outline: none;
+            background-color: #FAFAFA;
+            font-family: 'Poppins', sans-serif;
+            resize: none; /* Agar tidak bisa ditarik user */
+            min-height: 120px;
+            margin-bottom: 5px;
+        }
+        .custom-textarea:focus { border-color: #5D5FEF; background: white; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header-back">
+            <a href="admin-dashboard.html"><i class="fas fa-arrow-left"></i></a>
+            <span style="flex:1; text-align:center; font-weight:600;" id="page-title">Create New Event</span>
+            <div style="width:20px;"></div>
+        </div>
+
+        <div class="form-section">
+            <form onsubmit="saveEvent(event)">
+                
+                <div class="section-label">Event Details</div>
+                <div class="custom-input-group">
+                    <input type="text" id="ev-title" placeholder="Event Name (e.g. Juicy Luicy)" required>
+                    <i class="fas fa-music input-icon"></i>
+                </div>
+                <div class="custom-input-group">
+                    <input type="text" id="ev-date" placeholder="Date (e.g. 30 Dec 2025)" required>
+                    <i class="far fa-calendar-alt input-icon"></i>
+                </div>
+                <div class="custom-input-group">
+                    <input type="text" id="ev-loc" placeholder="Location (e.g. Velodrome)" required>
+                    <i class="fas fa-map-marker-alt input-icon"></i>
+                </div>
+
+                <div class="section-label" style="margin-top: 10px;">About Event</div>
+                <textarea id="ev-about" class="custom-textarea" placeholder="Describe the event, artist info, or rules..."></textarea>
+
+                <div class="section-label">Media & Assets</div>
+                
+                <p style="font-size:12px; margin-bottom:5px; font-weight:600;">Event Poster</p>
+                <div class="custom-input-group">
+                    <input type="file" id="ev-poster-file" accept="image/*" onchange="previewImage(this, 'preview-poster')" style="padding-left:15px;">
+                </div>
+                <div class="img-preview-box">
+                    <span class="placeholder-text">No Image Selected</span>
+                    <img id="preview-poster" class="img-preview">
+                </div>
+
+                <p style="font-size:12px; margin-bottom:5px; margin-top:15px; font-weight:600;">Seat Plan Image</p>
+                <div class="custom-input-group">
+                    <input type="file" id="ev-seatmap-file" accept="image/*" onchange="previewImage(this, 'preview-seatmap')" style="padding-left:15px;">
+                </div>
+                <div class="img-preview-box">
+                    <span class="placeholder-text">No Seat Plan Selected</span>
+                    <img id="preview-seatmap" class="img-preview">
+                </div>
+
+                <div class="section-label">Ticket Categories & Price</div>
+                
+                <div id="cat-container">
+                    </div>
+                
+                <button type="button" class="btn-add-cat" onclick="addCategoryRow()">
+                    <i class="fas fa-plus"></i> Add Category
+                </button>
+
+                <br><br>
+                <button type="submit" class="btn-primary" id="btn-submit">PUBLISH EVENT</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let posterBase64 = "";
+        let seatMapBase64 = "";
+        let editingId = null; 
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const editId = localStorage.getItem('editEventId');
+            if (editId) {
+                editingId = parseInt(editId);
+                loadEventDataForEdit(editingId);
+            } else {
+                addCategoryRow(); 
+            }
+        });
+
+        function loadEventDataForEdit(id) {
+            const events = JSON.parse(localStorage.getItem('myEvents')) || [];
+            const eventData = events.find(ev => ev.id === id);
+
+            if (eventData) {
+                document.getElementById('page-title').innerText = "Edit Event";
+                document.getElementById('btn-submit').innerText = "SAVE CHANGES";
+
+                document.getElementById('ev-title').value = eventData.title;
+                document.getElementById('ev-date').value = eventData.date;
+                document.getElementById('ev-loc').value = eventData.location;
+                
+                // LOAD DATA ABOUT
+                document.getElementById('ev-about').value = eventData.about || "";
+
+                if (eventData.poster) {
+                    posterBase64 = eventData.poster;
+                    const img = document.getElementById('preview-poster');
+                    img.src = eventData.poster;
+                    img.style.display = 'block';
+                }
+                if (eventData.seatMap) {
+                    seatMapBase64 = eventData.seatMap;
+                    const img = document.getElementById('preview-seatmap');
+                    img.src = eventData.seatMap;
+                    img.style.display = 'block';
+                }
+
+                if (eventData.categories && eventData.categories.length > 0) {
+                    eventData.categories.forEach(cat => {
+                        addCategoryRow(cat.name, cat.price);
+                    });
+                } else {
+                    addCategoryRow();
+                }
+            }
+        }
+
+        function previewImage(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById(previewId);
+                    img.src = e.target.result;
+                    img.style.display = "block";
+                    if(previewId === 'preview-poster') posterBase64 = e.target.result;
+                    if(previewId === 'preview-seatmap') seatMapBase64 = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addCategoryRow(name = "", price = "") {
+            const container = document.getElementById('cat-container');
+            const div = document.createElement('div');
+            div.className = 'cat-row';
+            div.innerHTML = `
+                <input type="text" class="cat-name-input" value="${name}" placeholder="Category Name" required>
+                <input type="number" class="cat-price-input" value="${price}" placeholder="Price (Rp)" required>
+                <button type="button" class="btn-delete-cat" onclick="removeRow(this)"><i class="fas fa-trash"></i></button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeRow(btn) {
+            btn.parentElement.remove();
+        }
+
+        function saveEvent(e) {
+            e.preventDefault();
+
+            const catNames = document.querySelectorAll('.cat-name-input');
+            const catPrices = document.querySelectorAll('.cat-price-input');
+            let categories = [];
+
+            for(let i=0; i<catNames.length; i++) {
+                if(catNames[i].value && catPrices[i].value) {
+                    categories.push({
+                        name: catNames[i].value,
+                        price: parseInt(catPrices[i].value)
+                    });
+                }
+            }
+
+            if(categories.length === 0) {
+                alert("Please add at least one ticket category!");
+                return;
+            }
+
+            // SIMPAN DATA ABOUT KE VARIABEL
+            const aboutText = document.getElementById('ev-about').value || "No description provided.";
+            
+            const finalPoster = posterBase64 || 'assets/poster_juicy.jpg';
+            const finalSeatMap = seatMapBase64 || 'assets/seat_map.png';
+
+            let events = JSON.parse(localStorage.getItem('myEvents')) || [];
+
+            if (editingId) {
+                const index = events.findIndex(ev => ev.id === editingId);
+                if (index !== -1) {
+                    events[index] = {
+                        id: editingId,
+                        title: document.getElementById('ev-title').value,
+                        date: document.getElementById('ev-date').value,
+                        location: document.getElementById('ev-loc').value,
+                        about: aboutText, // SIMPAN KE DATABASE
+                        poster: finalPoster,
+                        seatMap: finalSeatMap,
+                        categories: categories
+                    };
+                    alert("Event Updated Successfully!");
+                }
+            } else {
+                const newEvent = {
+                    id: Date.now(),
+                    title: document.getElementById('ev-title').value,
+                    date: document.getElementById('ev-date').value,
+                    location: document.getElementById('ev-loc').value,
+                    about: aboutText, // SIMPAN KE DATABASE
+                    poster: finalPoster,
+                    seatMap: finalSeatMap,
+                    categories: categories
+                };
+                events.push(newEvent);
+                alert("Event Published Successfully!");
+            }
+
+            try {
+                localStorage.setItem('myEvents', JSON.stringify(events));
+                localStorage.removeItem('editEventId');
+                window.location.href = 'admin-dashboard.html';
+            } catch (error) {
+                alert("Image file is too large! Please choose a smaller image.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Payment Method</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background-color: #fff; }
+        .header { padding: 25px; border-bottom: 1px solid #f3f3f3; display: flex; align-items: center; gap: 15px; }
+        .title { font-weight: 700; font-size: 18px; color: #1F2937; }
+        
+        .method-list { padding: 20px; }
+        .method-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px; border: 1px solid #eee; border-radius: 12px;
+            margin-bottom: 15px; cursor: pointer; transition: all 0.2s;
+        }
+        .method-item:active { background: #EEF2FF; border-color: #5D5FEF; }
+        .m-name { font-weight: 600; font-size: 14px; color: #1F2937; display: flex; align-items: center; gap: 12px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <a href="payment.html" style="color: #1F2937; font-size: 22px;"><i class="fas fa-arrow-left"></i></a>
+            <div class="title">Select Payment</div>
+        </div>
+
+        <div class="method-list">
+            <div class="method-item" onclick="selectMethod('BCA Virtual Account')">
+                <div class="m-name"><i class="fas fa-university" style="color:#5D5FEF;"></i> BCA Virtual Account</div>
+                <i class="fas fa-chevron-right" style="color:#ccc; font-size:12px;"></i>
+            </div>
+            <div class="method-item" onclick="selectMethod('Mandiri Transfer')">
+                <div class="m-name"><i class="fas fa-university" style="color:#FF9933;"></i> Mandiri Transfer</div>
+                <i class="fas fa-chevron-right" style="color:#ccc; font-size:12px;"></i>
+            </div>
+            <div class="method-item" onclick="selectMethod('GoPay')">
+                <div class="m-name"><i class="fas fa-wallet" style="color:#00AA13;"></i> GoPay</div>
+                <i class="fas fa-chevron-right" style="color:#ccc; font-size:12px;"></i>
+            </div>
+            <div class="method-item" onclick="selectMethod('OVO')">
+                <div class="m-name"><i class="fas fa-wallet" style="color:#4C3494;"></i> OVO</div>
+                <i class="fas fa-chevron-right" style="color:#ccc; font-size:12px;"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectMethod(name) {
+            // 1. Simpan Pilihan
+            localStorage.setItem('selectedPaymentMethod', name);
+            
+            // 2. Balik ke Payment
+            window.location.href = 'payment.html';
+        }
+    </script>
+</body>
+</html>

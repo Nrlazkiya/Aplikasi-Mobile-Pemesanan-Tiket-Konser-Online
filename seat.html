@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Seat - TixNaw</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS KHUSUS HALAMAN SEAT */
+        body { background-color: #ffffff; }
+
+        .header-simple {
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .btn-back { font-size: 24px; color: #1F2937; text-decoration: none; }
+
+        /* Seat Plan Image */
+        .seat-map-container {
+            width: 100%;
+            padding: 5px 25px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .seat-map-img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            max-height: 380px; 
+        }
+
+        /* Event Info Text */
+        .event-info-text {
+            padding: 0 25px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #374151;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* List Kategori */
+        .category-list {
+            padding: 0 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .cat-row {
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .cat-row:active { transform: scale(0.98); }
+
+        /* Style Dasar Kotak */
+        .cat-box-base {
+            flex: 1; /* Lebar 50:50 */
+            padding: 12px 5px; /* Padding sedikit diperbesar */
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: center;
+            border-radius: 4px;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Kotak Nama (Huruf Besar Semua) */
+        .cat-box-name {
+            text-transform: uppercase; 
+        }
+
+        /* Kotak Harga (PENTING: Matikan Uppercase agar 'p' kecil muncul) */
+        .cat-box-price {
+            text-transform: none !important; 
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700; /* Font tebal */
+        }
+
+        /* Indikator Terpilih */
+        .cat-row.selected .cat-box-base {
+            border: 3px solid #1F2937; 
+            transform: scale(1.02);
+        }
+
+        /* Quantity Section */
+        .qty-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #E5E7EB; 
+            padding: 6px 20px;
+            border-radius: 12px;
+        }
+
+        .btn-qty {
+            background-color: #1F2937;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .qty-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: #FF0000;
+            width: 30px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .max-note {
+            color: #FF5555;
+            font-size: 10px;
+            margin-top: 8px;
+            letter-spacing: 1px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .bottom-action {
+            padding: 0 25px 30px 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header-simple">
+            <a href="detail.html" class="btn-back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+
+        <div class="seat-map-container">
+            <img id="seat-map-img" src="" onerror="this.src='https://via.placeholder.com/350x350?text=Seat+Map'" class="seat-map-img">
+        </div>
+
+        <div id="event-info-text" class="event-info-text">
+            Loading Event Info...
+        </div>
+
+        <div class="category-list" id="category-list-container">
+            </div>
+
+        <div class="qty-section">
+            <div class="qty-controls">
+                <button class="btn-qty" onclick="updateQty(-1)"><i class="fas fa-minus"></i></button>
+                <span class="qty-val" id="ticket-count">1</span>
+                <button class="btn-qty" onclick="updateQty(1)"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="max-note">*MAX 2 TICKETS</div>
+        </div>
+
+        <div class="bottom-action">
+            <button onclick="goToPayment()" class="btn-primary" style="background: #5465FF; border-radius: 12px; height: 55px; box-shadow: none;">
+                NEXT <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentQty = 1;
+        const maxQty = 2;
+        let selectedCategory = '';
+        let selectedPrice = 0;
+
+        const colors = ['#E95DAA', '#0044CC', '#FF9933', '#9966CC', '#00BB00', '#FF0000', '#33CCFF', '#99FF33'];
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const eventDataStr = localStorage.getItem('selectedEvent');
+            const container = document.getElementById('category-list-container');
+            
+            if (eventDataStr) {
+                const eventData = JSON.parse(eventDataStr);
+
+                if(eventData.seatMap) document.getElementById('seat-map-img').src = eventData.seatMap;
+                document.getElementById('event-info-text').innerText = `${eventData.date} • ${eventData.location}`;
+
+                if (eventData.categories && eventData.categories.length > 0) {
+                    container.innerHTML = ""; 
+
+                    eventData.categories.forEach((cat, index) => {
+                        const div = document.createElement('div');
+                        const boxColor = colors[index % colors.length];
+
+                        // --- LOGIKA PERBAIKAN HARGA ---
+                        // Ambil harga dari database
+                        let rawPrice = parseInt(cat.price);
+                        
+                        // Jika admin menginput "500", kita anggap itu 500.000
+                        // Ini perbaikan otomatis agar tampilan selalu "Ribuan"
+                        if(rawPrice < 1000) {
+                            rawPrice = rawPrice * 1000;
+                        }
+
+                        div.className = 'cat-row';
+                        // Simpan harga asli yang sudah diperbaiki untuk perhitungan nanti
+                        div.onclick = function() { selectCat(cat.name, rawPrice, this); };
+                        
+                        // Format ke Rupiah dengan titik (Rp. 500.000)
+                        const priceFormatted = "Rp. " + rawPrice.toLocaleString('id-ID');
+
+                        div.innerHTML = `
+                            <div class="cat-box-base cat-box-name" style="background-color: ${boxColor};">
+                                ${cat.name}
+                            </div>
+                            <div class="cat-box-base cat-box-price" style="background-color: ${boxColor};">
+                                ${priceFormatted}
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                }
+            } else {
+                container.innerHTML = '<p style="text-align:center; font-size:12px; color:grey;">No event selected.</p>';
+            }
+        });
+
+        function updateQty(change) {
+            let newQty = currentQty + change;
+            if (newQty >= 1 && newQty <= maxQty) {
+                currentQty = newQty;
+                document.getElementById('ticket-count').innerText = currentQty;
+            }
+        }
+
+        function selectCat(name, price, element) {
+            selectedCategory = name;
+            selectedPrice = price;
+            document.querySelectorAll('.cat-row').forEach(item => { item.classList.remove('selected'); });
+            element.classList.add('selected');
+        }
+
+        function goToPayment() {
+            if (!selectedCategory) { alert("Please select a category first!"); return; }
+            
+            // Simpan Data
+            localStorage.setItem('ticketQty', currentQty);
+            localStorage.setItem('catName', selectedCategory);
+            localStorage.setItem('catPrice', selectedPrice);
+
+            // Reset metode bayar
+            localStorage.removeItem('selectedPaymentMethod');
+
+            window.location.href = 'payment.html';
+        }
+    </script>
+</body>
+</html>

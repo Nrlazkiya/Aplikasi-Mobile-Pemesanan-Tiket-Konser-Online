@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TixNaw Partner</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background-color: #f3f4f6; }
+
+        .app-container {
+            width: 100%; max-width: 430px; background-color: #f9f9f9;
+            min-height: 100vh; position: relative; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column;
+        }
+
+        .dashboard-header {
+            padding: 40px 25px 30px 25px;
+            background: #1F2937; color: white;
+            border-bottom-left-radius: 30px; border-bottom-right-radius: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .profile-container { display: flex; justify-content: space-between; align-items: center; }
+        .profile-pic-wrapper { position: relative; cursor: pointer; width: 50px; height: 50px; }
+        .profile-pic { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.2); background-color: #374151; }
+        .edit-icon-overlay { position: absolute; bottom: 0; right: 0; background-color: #5D5FEF; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; border: 1px solid #1F2937; }
+
+        .event-list { padding: 25px; padding-bottom: 100px; }
+        .admin-card {
+            background: white; border-radius: 16px; padding: 12px; margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; gap: 15px; align-items: center; border: 1px solid #eee;
+        }
+        .admin-thumb { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; background: #f0f0f0; }
+
+        /* Action Buttons Container */
+        .action-buttons { display: flex; flex-direction: column; gap: 8px; }
+
+        /* Tombol Edit (Biru) */
+        .btn-edit-event {
+            background-color: #EEF2FF; color: #5D5FEF; border: none;
+            width: 35px; height: 35px; border-radius: 10px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+        }
+        .btn-edit-event:hover { background-color: #5D5FEF; color: white; }
+
+        /* Tombol Delete (Merah) */
+        .btn-delete-event {
+            background-color: #FEE2E2; color: #EF4444; border: none;
+            width: 35px; height: 35px; border-radius: 10px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+        }
+        .btn-delete-event:hover { background-color: #FCA5A5; }
+
+        .btn-add-float {
+            position: fixed; bottom: 30px; left: 50%; margin-left: 130px; 
+            width: 60px; height: 60px; border-radius: 50%; background: #5D5FEF;
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-size: 28px; box-shadow: 0 10px 25px rgba(93, 95, 239, 0.4);
+            text-decoration: none; transition: transform 0.2s; z-index: 100;
+        }
+        .btn-add-float:active { transform: scale(0.95); }
+
+        .empty-state { text-align: center; color: #9CA3AF; margin-top: 50px; font-size: 14px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <div class="dashboard-header">
+            <div class="profile-container">
+                <div>
+                    <div style="font-size: 12px; opacity: 0.7;">Organizer Dashboard</div>
+                    <div style="font-size: 18px; font-weight: 700;" id="display-org-name">Loading...</div>
+                </div>
+                <div class="profile-pic-wrapper" onclick="document.getElementById('file-input').click()">
+                    <img id="profile-img" src="https://via.placeholder.com/50?text=Org" class="profile-pic" onerror="this.src='https://via.placeholder.com/50'">
+                    <div class="edit-icon-overlay"><i class="fas fa-camera"></i></div>
+                </div>
+                <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="changeProfilePic(this)">
+            </div>
+        </div>
+
+        <div class="event-list" id="event-list-container"></div>
+
+        <div style="text-align: center; margin-top: 10px; margin-bottom: 30px;">
+            <a href="login-admin.html" style="color: #EF4444; font-size: 13px; font-weight: 600; text-decoration: none;">LOGOUT</a>
+        </div>
+
+        <a href="#" onclick="createNewEvent()" class="btn-add-float">
+            <i class="fas fa-plus"></i>
+        </a>
+        
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            loadProfile();
+            loadEvents();
+        });
+
+        function loadProfile() {
+            const profileData = localStorage.getItem('organizerProfile');
+            if(profileData) {
+                const profile = JSON.parse(profileData);
+                document.getElementById('display-org-name').innerText = profile.name;
+                if (profile.profilePic) document.getElementById('profile-img').src = profile.profilePic;
+                else if (profile.logo) document.getElementById('profile-img').src = profile.logo;
+            } else {
+                document.getElementById('display-org-name').innerText = "Guest Organizer";
+            }
+        }
+
+        function loadEvents() {
+            const events = JSON.parse(localStorage.getItem('myEvents')) || [];
+            const container = document.getElementById('event-list-container');
+            container.innerHTML = ""; 
+
+            if(events.length > 0) {
+                container.innerHTML = `<h3 style="margin-bottom:15px; font-size:16px; font-weight:700; color:#1F2937;">My Events (${events.length})</h3>`;
+                events.forEach(ev => {
+                    const html = `
+                        <div class="admin-card">
+                            <img src="${ev.poster}" class="admin-thumb" onerror="this.src='https://via.placeholder.com/70?text=Event'">
+                            <div style="flex:1;">
+                                <div style="font-size:14px; font-weight:700; color:#1F2937;">${ev.title}</div>
+                                <div style="font-size:11px; color:#6B7280; margin-top:2px;">${ev.date}</div>
+                                <div style="font-size:11px; color:#5D5FEF; font-weight:600; margin-top:4px;">${ev.categories ? ev.categories.length : 0} Categories</div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-edit-event" onclick="editEvent(${ev.id})"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="btn-delete-event" onclick="deleteEvent(${ev.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += html;
+                });
+            } else {
+                container.innerHTML = `<div class="empty-state"><i class="far fa-folder-open" style="font-size: 40px; opacity: 0.3; margin-bottom: 10px;"></i><br>No events yet.<br>Tap <strong>+</strong> to create one.</div>`;
+            }
+        }
+
+        // --- FUNGSI EDIT & CREATE ---
+        function createNewEvent() {
+            // Hapus ID edit agar masuk mode buat baru
+            localStorage.removeItem('editEventId');
+            window.location.href = 'admin-create-event.html';
+        }
+
+        function editEvent(id) {
+            // Simpan ID event yang mau diedit
+            localStorage.setItem('editEventId', id);
+            window.location.href = 'admin-create-event.html';
+        }
+
+        function deleteEvent(eventId) {
+            if(confirm("Are you sure you want to delete this event?")) {
+                let events = JSON.parse(localStorage.getItem('myEvents')) || [];
+                const updatedEvents = events.filter(ev => ev.id !== eventId);
+                localStorage.setItem('myEvents', JSON.stringify(updatedEvents));
+                loadEvents();
+            }
+        }
+
+        function changeProfilePic(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newPicBase64 = e.target.result;
+                    document.getElementById('profile-img').src = newPicBase64;
+                    const profileData = localStorage.getItem('organizerProfile');
+                    if (profileData) {
+                        let profile = JSON.parse(profileData);
+                        profile.profilePic = newPicBase64;
+                        localStorage.setItem('organizerProfile', JSON.stringify(profile));
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Ticket</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background-color: #f8f8f8; }
+        
+        .header-clean { padding: 25px; display: flex; align-items: center; background: white; }
+        .btn-back { font-size: 22px; color: #1F2937; text-decoration: none; }
+        
+        .logo-center { text-align: center; background: white; padding-bottom: 20px; }
+        .logo-img { width: 120px; }
+
+        .ticket-wrapper { padding: 20px 25px 50px 25px; background: white; display: flex; flex-direction: column; align-items: center; min-height: 80vh; }
+
+        /* KARTU TIKET BIRU (Sesuai Gambar) */
+        .ticket-card {
+            width: 100%;
+            background-color: #C0D6FF; /* Biru Muda Spesifik */
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ticket-top { padding: 25px; }
+
+        /* Header Event Dalam Tiket */
+        .t-header { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; }
+        .t-thumb { width: 90px; height: 60px; border-radius: 6px; object-fit: cover; }
+        .t-title { font-family: 'Playfair Display', serif; font-size: 20px; color: #1F2937; font-weight: 700; }
+
+        /* Grid Data Tiket */
+        .t-grid { 
+            display: grid; grid-template-columns: 100px 10px 1fr; 
+            row-gap: 6px; font-size: 10px; color: #6B7280; font-weight: 500; 
+        }
+        .t-val { color: #6B7280; }
+
+        /* Garis Putus & Notch */
+        .notch-area {
+            position: relative; height: 30px; background: #C0D6FF;
+            display: flex; align-items: center;
+        }
+        .dots { width: 100%; border-bottom: 4px dotted white; position: absolute; top: 50%; }
+        .notch { width: 24px; height: 24px; background: white; border-radius: 50%; position: absolute; top: 3px; }
+        .notch-l { left: -12px; }
+        .notch-r { right: -12px; }
+
+        /* Bawah (QR) */
+        .ticket-bottom { padding: 20px; text-align: center; background: #C0D6FF; padding-bottom: 40px; }
+        .qr-box { background: white; padding: 10px; display: inline-block; border-radius: 12px; }
+        .qr-img { width: 140px; height: 140px; mix-blend-mode: multiply; }
+
+        .download-link {
+            display: flex; align-items: center; justify-content: flex-end; gap: 5px;
+            color: #5465FF; font-size: 11px; font-weight: 600; text-decoration: none;
+            margin-top: 15px; margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <div class="header-clean">
+            <a href="home.html" class="btn-back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="logo-center">
+            <img src="assets/logo.png" onerror="this.src='https://via.placeholder.com/120x60?text=TixNaw'" class="logo-img">
+        </div>
+
+        <div class="ticket-wrapper">
+            
+            <div class="ticket-card">
+                <div class="ticket-top">
+                    <div class="t-header">
+                        <img id="t-poster" src="" class="t-thumb">
+                        <div class="t-title" id="t-title">Event Title</div>
+                    </div>
+
+                    <div class="t-grid">
+                        <div>Name</div> <div>:</div> <div id="t-name" class="t-val">-</div>
+                        <div>ID Card</div> <div>:</div> <div id="t-nik" class="t-val">-</div>
+                        <div>Phone Number</div> <div>:</div> <div class="t-val">+62 811976543</div>
+                        <div>Date</div> <div>:</div> <div id="t-date" class="t-val">-</div>
+                        <div>Category</div> <div>:</div> <div class="t-val">Regular</div>
+                        <div>Time</div> <div>:</div> <div class="t-val">04:00 PM</div>
+                        <div>Place</div> <div>:</div> <div id="t-loc" class="t-val">-</div>
+                        <div>Cat</div> <div>:</div> <div id="t-cat" class="t-val">-</div>
+                    </div>
+                </div>
+
+                <div class="notch-area">
+                    <div class="notch notch-l"></div>
+                    <div class="dots"></div>
+                    <div class="notch notch-r"></div>
+                </div>
+
+                <div class="ticket-bottom">
+                    <div class="qr-box">
+                        <img id="qr-code" src="" class="qr-img">
+                    </div>
+                    
+                    <a href="#" class="download-link">
+                        <i class="fas fa-print"></i> download tickets
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 1. Ambil Data
+        const savedName = localStorage.getItem('savedName') || 'Guest';
+        const savedNIK = localStorage.getItem('savedNIK') || '-';
+        const catName = localStorage.getItem('catName') || '-';
+        
+        // 2. Ambil Event
+        const eventData = JSON.parse(localStorage.getItem('selectedEvent'));
+
+        if(eventData) {
+            document.getElementById('t-title').innerText = eventData.title;
+            document.getElementById('t-poster').src = eventData.poster;
+            document.getElementById('t-date').innerText = eventData.date;
+            document.getElementById('t-loc').innerText = eventData.location;
+        }
+
+        document.getElementById('t-name').innerText = savedName;
+        document.getElementById('t-nik').innerText = savedNIK;
+        document.getElementById('t-cat').innerText = catName;
+
+        // 3. Generate QR (Random Unik)
+        const qrContent = `TICKET-${Math.random().toString(36).substr(2, 9)}`;
+        document.getElementById('qr-code').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrContent}`;
+    </script>
+</body>
+</html>
